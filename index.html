@@ -5,149 +5,251 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cardápio — Adana Restaurante</title>
   <style>
-    /* =====================================================
-       ESTILO — cores e fontes principais em :root
-       ===================================================== */
     :root {
-      --bg: #15110d;
-      --surface: #1f1914;
-      --surface-2: #2a221b;
-      --text: #f5ede2;
-      --muted: #b9a793;
-      --accent: #d9a54a;
-      --radius: 18px;
-      --font-title: "Playfair Display", Georgia, serif;
-      --font-body: "Inter", system-ui, -apple-system, sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg); color: var(--text);
-      font-family: var(--font-body); min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --ink: #2b211b;
+      --muted: #7d6e62;
+      --line: #ece3d8;
+      --accent: #b5452e;
+      --accent-soft: #f6e6df;
+      --gold: #c08a3e;
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(43, 33, 27, 0.08);
+      --font-title: "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Cabeçalho compacto */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 40px;
+    }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; }
+
+    /* ---------- Cabeçalho ---------- */
     .topbar {
-      position: sticky; top: 0; z-index: 20;
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(250, 246, 240, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 880px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 16px;
-      background: rgba(21, 17, 13, 0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(217, 165, 74, 0.2);
+      padding: 12px 16px;
     }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo {
-      width: 44px; height: 44px; object-fit: contain; border-radius: 50%;
-      border: 1px solid var(--accent); background: var(--surface-2);
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--ink); color: var(--gold);
+      display: grid; place-items: center;
+      font-family: var(--font-title); font-weight: 700; font-size: 1.15rem;
+      flex-shrink: 0;
+      overflow: hidden;
     }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-text { min-width: 0; }
     .name {
-      font-family: var(--font-title); font-size: 1.15rem; font-weight: 600;
+      font-family: var(--font-title); font-size: 1.2rem; font-weight: 700;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .hours { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .hours { font-size: 0.75rem; color: var(--muted); }
     .status {
-      flex-shrink: 0; font-size: 0.72rem; font-weight: 600;
-      padding: 5px 10px; border-radius: 999px; letter-spacing: 0.03em;
+      flex-shrink: 0;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+      padding: 6px 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .status.open { background: rgba(80, 170, 110, 0.15); color: #8fd6a4; }
-    .status.closed { background: rgba(181, 69, 46, 0.18); color: #f0a08f; }
+    .status::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+    }
+    .status.open { background: #e6f4ea; color: #2e7d4f; }
+    .status.closed { background: #f7e7e3; color: var(--accent); }
 
-    /* Categorias */
+    /* ---------- Hero compacto (apenas uma faixa, não é banner) ---------- */
+    .intro {
+      max-width: 880px; margin: 16px auto 0; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .intro h2 {
+      font-family: var(--font-title); font-size: 1.35rem; font-weight: 600;
+    }
+    .intro p { font-size: 0.82rem; color: var(--muted); }
+
+    /* ---------- Categorias ---------- */
     .categories {
-      position: sticky; top: 71px; z-index: 15;
+      position: sticky; top: 66px; z-index: 25;
+      background: var(--bg);
+      max-width: 880px; margin: 0 auto;
       display: flex; gap: 8px; overflow-x: auto;
-      padding: 12px 16px; background: var(--bg); scrollbar-width: none;
+      padding: 12px 16px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
     .categories::-webkit-scrollbar { display: none; }
     .cat-btn {
-      flex-shrink: 0; border: 1px solid rgba(217, 165, 74, 0.35);
-      background: transparent; color: var(--text); font: inherit; font-size: 0.85rem;
-      padding: 8px 16px; border-radius: 999px; cursor: pointer;
-      transition: background 0.2s, color 0.2s, transform 0.15s;
+      flex-shrink: 0;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.88rem; font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, color 0.2s, border-color 0.2s;
     }
-    .cat-btn:active { transform: scale(0.96); }
-    .cat-btn.active { background: var(--accent); color: #1a120a; border-color: var(--accent); font-weight: 600; }
+    .cat-btn:active { transform: scale(0.95); }
+    .cat-btn.active {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
 
-    /* Produtos */
-    .menu { padding: 8px 16px 40px; max-width: 720px; margin: 0 auto; }
-    .section-title {
-      font-family: var(--font-title); font-size: 1.5rem; color: var(--accent);
-      margin: 28px 0 14px; scroll-margin-top: 140px;
+    /* ---------- Produtos ---------- */
+    .menu {
+      max-width: 880px; margin: 0 auto;
+      padding: 4px 16px 24px;
     }
+    .section { margin-top: 26px; scroll-margin-top: 150px; }
+    .section-head {
+      display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px;
+    }
+    .section-head h3 {
+      font-family: var(--font-title); font-size: 1.5rem; font-weight: 700;
+    }
+    .section-head span {
+      font-size: 0.75rem; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+    }
+
+    .grid {
+      display: grid; gap: 14px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 560px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+
     .product {
-      display: grid; grid-template-columns: 1fr 104px; gap: 14px; align-items: center;
-      width: 100%; text-align: left; font: inherit; color: var(--text);
-      background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: var(--radius); padding: 12px; margin-bottom: 12px; cursor: pointer;
-      animation: fadeUp 0.5s ease both; transition: transform 0.15s, background 0.2s;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      animation: rise 0.5s ease both;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .product:active { transform: scale(0.98); background: var(--surface-2); }
-    .product-name { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
-    .product-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
-    .product-price { display: block; margin-top: 8px; color: var(--accent); font-weight: 700; }
-    .product-img {
-      width: 104px; height: 104px; object-fit: cover; border-radius: 14px;
-      background: linear-gradient(135deg, #2a221b, #3d3026);
+    .product:hover { transform: translateY(-2px); }
+    .product:active { transform: scale(0.98); }
+    .product-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, #f1e4d3, #e6cfb4);
+      overflow: hidden;
+    }
+    .product-media img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.4s;
+    }
+    .product:hover .product-media img { transform: scale(1.04); }
+    .product-media .placeholder {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-family: var(--font-title); font-size: 2.2rem; color: rgba(43, 33, 27, 0.25);
+    }
+    .product-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .product-name {
+      font-family: var(--font-title); font-size: 1.08rem; font-weight: 700; line-height: 1.25;
+    }
+    .product-desc { font-size: 0.86rem; color: var(--muted); }
+    .product-foot {
+      margin-top: auto; padding-top: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .price { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .add-hint {
+      font-size: 0.72rem; color: var(--muted); font-weight: 600;
+      border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
     }
 
-    /* Rodapé */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Rodapé ---------- */
     .footer {
-      text-align: center; padding: 28px 16px 40px;
-      border-top: 1px solid rgba(217, 165, 74, 0.15);
+      max-width: 880px; margin: 0 auto;
+      padding: 28px 16px 0;
+      border-top: 1px solid var(--line);
+      text-align: center;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
-    .address { font-size: 0.8rem; color: var(--muted); }
-    .instagram { font-size: 0.8rem; color: var(--accent); text-decoration: none; }
+    .footer p { font-size: 0.84rem; color: var(--muted); }
+    .footer a.ig { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
     .whatsapp {
-      display: inline-block; background: #25d366; color: #07210f; text-decoration: none;
-      font-weight: 600; font-size: 0.9rem; padding: 10px 20px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: #25d366; color: #fff; text-decoration: none;
+      font-weight: 700; font-size: 0.95rem;
+      padding: 13px 24px; border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.25);
       transition: transform 0.15s, filter 0.2s;
     }
-    .whatsapp:active { transform: scale(0.96); filter: brightness(0.92); }
-    .whatsapp.small { padding: 8px 16px; font-size: 0.82rem; }
+    .whatsapp:active { transform: scale(0.96); filter: brightness(0.94); }
+    .whatsapp.small { padding: 10px 18px; font-size: 0.88rem; box-shadow: none; }
 
-    /* Modal */
+    /* ---------- Modal ---------- */
     .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 50;
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(43, 33, 27, 0.5);
       display: flex; align-items: flex-end; justify-content: center;
       opacity: 0; pointer-events: none; transition: opacity 0.25s;
     }
     .modal.open { opacity: 1; pointer-events: auto; }
     .modal-card {
-      position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
-      background: var(--surface); border-radius: 24px 24px 0 0;
+      position: relative; width: 100%; max-width: 560px;
+      max-height: 92vh; overflow-y: auto;
+      background: var(--card);
+      border-radius: 26px 26px 0 0;
       transform: translateY(40px); transition: transform 0.3s ease;
     }
     .modal.open .modal-card { transform: translateY(0); }
     .modal-close {
       position: absolute; top: 12px; right: 12px; z-index: 2;
-      width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: rgba(255, 255, 255, 0.92); color: var(--ink);
+      font-size: 1.4rem; line-height: 1; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .modal-img-wrap { width: 100%; aspect-ratio: 4 / 3; background: var(--surface-2); }
-    .modal-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modal-media { aspect-ratio: 4 / 3; background: #f1e4d3; }
+    .modal-media img { width: 100%; height: 100%; object-fit: cover; }
     .modal-body { padding: 20px 22px 26px; }
-    .modal-body h2 { font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px; }
-    .modal-body h3 {
-      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--accent); margin: 16px 0 6px;
+    .modal-body h2 { font-family: var(--font-title); font-size: 1.6rem; margin-bottom: 8px; }
+    .modal-desc { font-size: 0.95rem; color: var(--ink); }
+    .modal-body h4 {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--gold); margin: 18px 0 6px;
     }
-    .modal-desc { line-height: 1.5; font-size: 0.95rem; }
-    .modal-ingredients { color: var(--muted); line-height: 1.5; font-size: 0.9rem; }
-    .modal-footer {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    .modal-ingredients { font-size: 0.9rem; color: var(--muted); }
+    .modal-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
     }
-    .price { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+    .modal-foot .price { font-size: 1.5rem; }
 
     @media (min-width: 700px) {
       .modal { align-items: center; }
-      .modal-card { border-radius: 24px; }
+      .modal-card { border-radius: 26px; }
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; }
     }
@@ -155,44 +257,48 @@
 </head>
 <body>
 
-  <!-- Cabeçalho compacto -->
   <header class="topbar">
-    <div class="brand">
-      <img id="logo" class="logo" alt="Logo" onerror="this.style.display='none'">
-      <div>
-        <h1 id="restaurant-name" class="name"></h1>
-        <p id="hours" class="hours"></p>
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo" id="logo">A</div>
+        <div class="brand-text">
+          <div class="name" id="restaurant-name"></div>
+          <div class="hours" id="hours"></div>
+        </div>
       </div>
+      <span class="status" id="status"></span>
     </div>
-    <span id="status" class="status"></span>
   </header>
 
-  <!-- Categorias -->
+  <div class="intro">
+    <div>
+      <h2>Cardápio</h2>
+      <p>Toque em um prato para ver os detalhes</p>
+    </div>
+  </div>
+
   <nav class="categories" id="categories" aria-label="Categorias"></nav>
 
-  <!-- Produtos -->
   <main class="menu" id="menu"></main>
 
-  <!-- Rodapé -->
   <footer class="footer">
-    <a id="whatsapp-link" class="whatsapp" href="#" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
-    <p id="address" class="address"></p>
-    <a id="instagram-link" class="instagram" href="#" target="_blank" rel="noopener"></a>
+    <p id="address"></p>
+    <a class="whatsapp" id="whatsapp-link" href="#" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+    <a class="ig" id="instagram-link" href="#" target="_blank" rel="noopener"></a>
   </footer>
 
-  <!-- Modal de detalhes -->
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true">
       <button class="modal-close" id="modal-close" aria-label="Fechar">&times;</button>
-      <div class="modal-img-wrap"><img id="modal-img" alt=""></div>
+      <div class="modal-media"><img id="modal-img" alt=""></div>
       <div class="modal-body">
         <h2 id="modal-name"></h2>
-        <p id="modal-desc" class="modal-desc"></p>
-        <h3>Ingredientes</h3>
-        <p id="modal-ingredients" class="modal-ingredients"></p>
-        <div class="modal-footer">
-          <span id="modal-price" class="price"></span>
-          <a id="modal-whatsapp" class="whatsapp small" href="#" target="_blank" rel="noopener">Pedir</a>
+        <p class="modal-desc" id="modal-desc"></p>
+        <h4>Ingredientes</h4>
+        <p class="modal-ingredients" id="modal-ingredients"></p>
+        <div class="modal-foot">
+          <span class="price" id="modal-price"></span>
+          <a class="whatsapp small" id="modal-whatsapp" href="#" target="_blank" rel="noopener">Pedir</a>
         </div>
       </div>
     </div>
@@ -200,17 +306,18 @@
 
   <script>
     /* =====================================================
-       DADOS DO RESTAURANTE — edite aqui
+       DADOS — tudo que você precisa trocar fica aqui
        ===================================================== */
     const RESTAURANT = {
       name: "Adana Restaurante",
-      logo: "",                              // URL da logo (ex.: "https://.../logo.png")
-      whatsapp: "5541999999999",             // DDI + DDD + número, só dígitos
+      initials: "A",
+      logo: "",                       // URL da logo; vazio = usa as iniciais
+      whatsapp: "5541988887777",      // DDI + DDD + número, só dígitos
       whatsappMessage: "Olá! Gostaria de fazer um pedido.",
       instagram: "@adanarestaurante",
       instagramUrl: "https://www.instagram.com/adanarestaurante",
-      address: "Endereço completo aqui — Curitiba, PR",
-      // Horários: 0 = domingo ... 6 = sábado. null = fechado. [abertura, fechamento] em 24h.
+      address: "Rua XV de Novembro, 1200 · Centro · Curitiba/PR",
+      // 0 = domingo ... 6 = sábado. null = fechado. [abertura, fechamento] em 24h
       hours: { 0: null, 1: [11, 23], 2: [11, 23], 3: [11, 23], 4: [11, 23], 5: [11, 24], 6: [11, 24] },
       hoursLabel: "Seg–Sáb 11h–23h · Dom fechado",
     };
@@ -224,34 +331,33 @@
       { id: "sobremesas", name: "Sobremesas" },
     ];
 
-    /* Cada produto: category, name, description, ingredients, price, image (URL).
-       Use uma foto diferente para cada prato. */
+    /* Cada produto: category, name, description, ingredients, price, image (URL da foto) */
     const PRODUCTS = [
-      { category: "entradas", name: "Hummus Tradicional", description: "Grão-de-bico cremoso com tahine e azeite.", ingredients: "Grão-de-bico, tahine, limão, alho, azeite extra virgem, sal, páprica defumada.", price: 24.9, image: "" },
-      { category: "entradas", name: "Berinjela Defumada", description: "Pasta de berinjela assada na brasa com toque cítrico.", ingredients: "Berinjela, tahine, romã, hortelã, azeite, alho.", price: 26.9, image: "" },
+      { category: "entradas", name: "Hummus Tradicional", description: "Grão-de-bico cremoso com tahine, azeite e páprica defumada.", ingredients: "Grão-de-bico, tahine, limão, alho, azeite extra virgem, sal, páprica defumada.", price: 24.9, image: "" },
+      { category: "entradas", name: "Berinjela Defumada", description: "Berinjela assada na brasa com romã e hortelã.", ingredients: "Berinjela, tahine, romã, hortelã, azeite, alho.", price: 26.9, image: "" },
       { category: "carnes", name: "Adana Kebab", description: "Espeto de carne moída temperada, grelhado na brasa.", ingredients: "Carne bovina moída, pimenta Aleppo, cominho, páprica, cebola, sal.", price: 58.0, image: "" },
-      { category: "carnes", name: "Shish Tavuk", description: "Cubos de frango marinado e grelhados no espeto.", ingredients: "Peito de frango, iogurte, páprica, alho, limão, azeite.", price: 49.0, image: "" },
-      { category: "pratos", name: "Mix Grill Adana", description: "Seleção de carnes na brasa com arroz e salada.", ingredients: "Adana kebab, shish tavuk, kofta, arroz, salada da casa, molho de iogurte.", price: 98.0, image: "" },
-      { category: "pratos", name: "Lahmacun", description: "Massa fina coberta com carne temperada e vegetais frescos.", ingredients: "Massa, carne moída, tomate, cebola, salsinha, pimenta, limão.", price: 39.0, image: "" },
-      { category: "porcoes", name: "Batata Frita Especial", description: "Batatas crocantes temperadas com ervas.", ingredients: "Batata, sal, orégano, páprica, alho em pó.", price: 29.0, image: "" },
-      { category: "bebidas", name: "Limonada Menta", description: "Limonada fresca com hortelã.", ingredients: "Limão, hortelã, açúcar, água com gás.", price: 14.0, image: "" },
+      { category: "carnes", name: "Shish Tavuk", description: "Cubos de frango marinados em iogurte e grelhados no espeto.", ingredients: "Peito de frango, iogurte, páprica, alho, limão, azeite.", price: 49.0, image: "" },
+      { category: "pratos", name: "Mix Grill Adana", description: "Seleção de carnes na brasa com arroz e salada da casa.", ingredients: "Adana kebab, shish tavuk, kofta, arroz, salada da casa, molho de iogurte.", price: 98.0, image: "" },
+      { category: "pratos", name: "Lahmacun", description: "Massa fina com carne temperada e vegetais frescos.", ingredients: "Massa, carne moída, tomate, cebola, salsinha, pimenta, limão.", price: 39.0, image: "" },
+      { category: "porcoes", name: "Batata Frita Especial", description: "Batatas crocantes com orégano e alho.", ingredients: "Batata, sal, orégano, páprica, alho em pó.", price: 29.0, image: "" },
+      { category: "bebidas", name: "Limonada Menta", description: "Limonada fresca batida com hortelã.", ingredients: "Limão, hortelã, açúcar, água com gás.", price: 14.0, image: "" },
       { category: "sobremesas", name: "Baklava", description: "Massa folhada, pistache e calda de mel.", ingredients: "Massa filo, pistache, manteiga, mel, canela.", price: 22.0, image: "" },
     ];
 
     /* =====================================================
-       LÓGICA (não precisa mexer para trocar conteúdo)
+       LÓGICA
        ===================================================== */
     const $ = (sel) => document.querySelector(sel);
     const fmtPrice = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    const FALLBACK_BG = "linear-gradient(135deg,#2a221b,#3d3026)";
 
     function setupHeader() {
       document.title = `Cardápio — ${RESTAURANT.name}`;
       $("#restaurant-name").textContent = RESTAURANT.name;
       $("#hours").textContent = RESTAURANT.hoursLabel;
       $("#address").textContent = RESTAURANT.address;
-      if (RESTAURANT.logo) $("#logo").src = RESTAURANT.logo;
-      else $("#logo").style.display = "none";
+      const logo = $("#logo");
+      if (RESTAURANT.logo) logo.innerHTML = `<img src="${RESTAURANT.logo}" alt="Logo">`;
+      else logo.textContent = RESTAURANT.initials;
       const ig = $("#instagram-link");
       ig.textContent = RESTAURANT.instagram;
       ig.href = RESTAURANT.instagramUrl;
@@ -283,7 +389,8 @@
         btn.textContent = cat.name;
         btn.dataset.target = cat.id;
         btn.addEventListener("click", () => {
-          document.getElementById(`sec-${cat.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          const sec = document.getElementById(`sec-${cat.id}`);
+          if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 150, behavior: "smooth" });
         });
         nav.appendChild(btn);
       });
@@ -294,44 +401,55 @@
       CATEGORIES.forEach((cat) => {
         const items = PRODUCTS.filter((p) => p.category === cat.id);
         if (!items.length) return;
+
         const section = document.createElement("section");
+        section.className = "section";
         section.id = `sec-${cat.id}`;
-        const title = document.createElement("h2");
-        title.className = "section-title";
-        title.textContent = cat.name;
-        section.appendChild(title);
+        section.innerHTML = `
+          <div class="section-head">
+            <h3>${cat.name}</h3>
+          </div>
+          <div class="grid"></div>`;
+        const grid = section.querySelector(".grid");
 
         items.forEach((p, i) => {
           const card = document.createElement("button");
           card.className = "product";
           card.style.animationDelay = `${i * 60}ms`;
           card.innerHTML = `
-            <div>
+            <div class="product-media">
+              <span class="placeholder">${p.name.charAt(0)}</span>
+              ${p.image ? `<img loading="lazy" alt="">` : ""}
+            </div>
+            <div class="product-body">
               <div class="product-name"></div>
               <div class="product-desc"></div>
-              <span class="product-price"></span>
-            </div>
-            <img class="product-img" loading="lazy" alt="">`;
+              <div class="product-foot">
+                <span class="price"></span>
+                <span class="add-hint">Ver detalhes</span>
+              </div>
+            </div>`;
           card.querySelector(".product-name").textContent = p.name;
           card.querySelector(".product-desc").textContent = p.description;
-          card.querySelector(".product-price").textContent = fmtPrice(p.price);
-          const img = card.querySelector(".product-img");
-          img.alt = p.name;
-          if (p.image) img.src = p.image;
-          else img.style.background = FALLBACK_BG;
-          img.onerror = () => { img.removeAttribute("src"); img.style.background = FALLBACK_BG; };
+          card.querySelector(".price").textContent = fmtPrice(p.price);
+          if (p.image) {
+            const img = card.querySelector("img");
+            img.src = p.image;
+            img.alt = p.name;
+            img.onerror = () => img.remove();
+          }
           card.addEventListener("click", () => openModal(p));
-          section.appendChild(card);
+          grid.appendChild(card);
         });
         menu.appendChild(section);
       });
     }
 
     function openModal(p) {
-      const img = $("#modal-img");
-      img.alt = p.name;
-      if (p.image) img.src = p.image;
-      else img.removeAttribute("src");
+      const media = $(".modal-media");
+      media.innerHTML = p.image
+        ? `<img src="${p.image}" alt="${p.name}">`
+        : `<div style="height:100%;display:grid;place-items:center;font-family:var(--font-title);font-size:3rem;color:rgba(43,33,27,.25)">${p.name.charAt(0)}</div>`;
       $("#modal-name").textContent = p.name;
       $("#modal-desc").textContent = p.description;
       $("#modal-ingredients").textContent = p.ingredients;
@@ -359,7 +477,7 @@
       const sections = CATEGORIES.map((c) => document.getElementById(`sec-${c.id}`)).filter(Boolean);
       window.addEventListener("scroll", () => {
         let current = null;
-        sections.forEach((s) => { if (s.getBoundingClientRect().top <= 160) current = s.id.replace("sec-", ""); });
+        sections.forEach((s) => { if (s.getBoundingClientRect().top <= 170) current = s.id.replace("sec-", ""); });
         if (!current) return;
         document.querySelectorAll(".cat-btn").forEach((b) => {
           const active = b.dataset.target === current;
