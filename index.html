@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardápio — Adana Restaurante</title>
+  <style>
+    /* =====================================================
+       ESTILO — cores e fontes principais em :root
+       ===================================================== */
+    :root {
+      --bg: #15110d;
+      --surface: #1f1914;
+      --surface-2: #2a221b;
+      --text: #f5ede2;
+      --muted: #b9a793;
+      --accent: #d9a54a;
+      --radius: 18px;
+      --font-title: "Playfair Display", Georgia, serif;
+      --font-body: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-body); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cabeçalho compacto */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px;
+      background: rgba(21, 17, 13, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(217, 165, 74, 0.2);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 44px; height: 44px; object-fit: contain; border-radius: 50%;
+      border: 1px solid var(--accent); background: var(--surface-2);
+    }
+    .name {
+      font-family: var(--font-title); font-size: 1.15rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hours { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .status {
+      flex-shrink: 0; font-size: 0.72rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; letter-spacing: 0.03em;
+    }
+    .status.open { background: rgba(80, 170, 110, 0.15); color: #8fd6a4; }
+    .status.closed { background: rgba(181, 69, 46, 0.18); color: #f0a08f; }
+
+    /* Categorias */
+    .categories {
+      position: sticky; top: 71px; z-index: 15;
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 12px 16px; background: var(--bg); scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex-shrink: 0; border: 1px solid rgba(217, 165, 74, 0.35);
+      background: transparent; color: var(--text); font: inherit; font-size: 0.85rem;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .cat-btn:active { transform: scale(0.96); }
+    .cat-btn.active { background: var(--accent); color: #1a120a; border-color: var(--accent); font-weight: 600; }
+
+    /* Produtos */
+    .menu { padding: 8px 16px 40px; max-width: 720px; margin: 0 auto; }
+    .section-title {
+      font-family: var(--font-title); font-size: 1.5rem; color: var(--accent);
+      margin: 28px 0 14px; scroll-margin-top: 140px;
+    }
+    .product {
+      display: grid; grid-template-columns: 1fr 104px; gap: 14px; align-items: center;
+      width: 100%; text-align: left; font: inherit; color: var(--text);
+      background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 12px; cursor: pointer;
+      animation: fadeUp 0.5s ease both; transition: transform 0.15s, background 0.2s;
+    }
+    .product:active { transform: scale(0.98); background: var(--surface-2); }
+    .product-name { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .product-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+    .product-price { display: block; margin-top: 8px; color: var(--accent); font-weight: 700; }
+    .product-img {
+      width: 104px; height: 104px; object-fit: cover; border-radius: 14px;
+      background: linear-gradient(135deg, #2a221b, #3d3026);
+    }
+
+    /* Rodapé */
+    .footer {
+      text-align: center; padding: 28px 16px 40px;
+      border-top: 1px solid rgba(217, 165, 74, 0.15);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .address { font-size: 0.8rem; color: var(--muted); }
+    .instagram { font-size: 0.8rem; color: var(--accent); text-decoration: none; }
+    .whatsapp {
+      display: inline-block; background: #25d366; color: #07210f; text-decoration: none;
+      font-weight: 600; font-size: 0.9rem; padding: 10px 20px; border-radius: 999px;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .whatsapp:active { transform: scale(0.96); filter: brightness(0.92); }
+    .whatsapp.small { padding: 8px 16px; font-size: 0.82rem; }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 50;
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .modal.open { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      transform: translateY(40px); transition: transform 0.3s ease;
+    }
+    .modal.open .modal-card { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; z-index: 2;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+    }
+    .modal-img-wrap { width: 100%; aspect-ratio: 4 / 3; background: var(--surface-2); }
+    .modal-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modal-body { padding: 20px 22px 26px; }
+    .modal-body h2 { font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px; }
+    .modal-body h3 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin: 16px 0 6px;
+    }
+    .modal-desc { line-height: 1.5; font-size: 0.95rem; }
+    .modal-ingredients { color: var(--muted); line-height: 1.5; font-size: 0.9rem; }
+    .modal-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .price { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+
+    @media (min-width: 700px) {
+      .modal { align-items: center; }
+      .modal-card { border-radius: 24px; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho compacto -->
+  <header class="topbar">
+    <div class="brand">
+      <img id="logo" class="logo" alt="Logo" onerror="this.style.display='none'">
+      <div>
+        <h1 id="restaurant-name" class="name"></h1>
+        <p id="hours" class="hours"></p>
+      </div>
+    </div>
+    <span id="status" class="status"></span>
+  </header>
+
+  <!-- Categorias -->
+  <nav class="categories" id="categories" aria-label="Categorias"></nav>
+
+  <!-- Produtos -->
+  <main class="menu" id="menu"></main>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    <a id="whatsapp-link" class="whatsapp" href="#" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+    <p id="address" class="address"></p>
+    <a id="instagram-link" class="instagram" href="#" target="_blank" rel="noopener"></a>
+  </footer>
+
+  <!-- Modal de detalhes -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close" aria-label="Fechar">&times;</button>
+      <div class="modal-img-wrap"><img id="modal-img" alt=""></div>
+      <div class="modal-body">
+        <h2 id="modal-name"></h2>
+        <p id="modal-desc" class="modal-desc"></p>
+        <h3>Ingredientes</h3>
+        <p id="modal-ingredients" class="modal-ingredients"></p>
+        <div class="modal-footer">
+          <span id="modal-price" class="price"></span>
+          <a id="modal-whatsapp" class="whatsapp small" href="#" target="_blank" rel="noopener">Pedir</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================
+       DADOS DO RESTAURANTE — edite aqui
+       ===================================================== */
+    const RESTAURANT = {
+      name: "Adana Restaurante",
+      logo: "",                              // URL da logo (ex.: "https://.../logo.png")
+      whatsapp: "5541999999999",             // DDI + DDD + número, só dígitos
+      whatsappMessage: "Olá! Gostaria de fazer um pedido.",
+      instagram: "@adanarestaurante",
+      instagramUrl: "https://www.instagram.com/adanarestaurante",
+      address: "Endereço completo aqui — Curitiba, PR",
+      // Horários: 0 = domingo ... 6 = sábado. null = fechado. [abertura, fechamento] em 24h.
+      hours: { 0: null, 1: [11, 23], 2: [11, 23], 3: [11, 23], 4: [11, 23], 5: [11, 24], 6: [11, 24] },
+      hoursLabel: "Seg–Sáb 11h–23h · Dom fechado",
+    };
+
+    const CATEGORIES = [
+      { id: "entradas", name: "Entradas" },
+      { id: "carnes", name: "Carnes na Brasa" },
+      { id: "pratos", name: "Pratos Principais" },
+      { id: "porcoes", name: "Porções" },
+      { id: "bebidas", name: "Bebidas" },
+      { id: "sobremesas", name: "Sobremesas" },
+    ];
+
+    /* Cada produto: category, name, description, ingredients, price, image (URL).
+       Use uma foto diferente para cada prato. */
+    const PRODUCTS = [
+      { category: "entradas", name: "Hummus Tradicional", description: "Grão-de-bico cremoso com tahine e azeite.", ingredients: "Grão-de-bico, tahine, limão, alho, azeite extra virgem, sal, páprica defumada.", price: 24.9, image: "" },
+      { category: "entradas", name: "Berinjela Defumada", description: "Pasta de berinjela assada na brasa com toque cítrico.", ingredients: "Berinjela, tahine, romã, hortelã, azeite, alho.", price: 26.9, image: "" },
+      { category: "carnes", name: "Adana Kebab", description: "Espeto de carne moída temperada, grelhado na brasa.", ingredients: "Carne bovina moída, pimenta Aleppo, cominho, páprica, cebola, sal.", price: 58.0, image: "" },
+      { category: "carnes", name: "Shish Tavuk", description: "Cubos de frango marinado e grelhados no espeto.", ingredients: "Peito de frango, iogurte, páprica, alho, limão, azeite.", price: 49.0, image: "" },
+      { category: "pratos", name: "Mix Grill Adana", description: "Seleção de carnes na brasa com arroz e salada.", ingredients: "Adana kebab, shish tavuk, kofta, arroz, salada da casa, molho de iogurte.", price: 98.0, image: "" },
+      { category: "pratos", name: "Lahmacun", description: "Massa fina coberta com carne temperada e vegetais frescos.", ingredients: "Massa, carne moída, tomate, cebola, salsinha, pimenta, limão.", price: 39.0, image: "" },
+      { category: "porcoes", name: "Batata Frita Especial", description: "Batatas crocantes temperadas com ervas.", ingredients: "Batata, sal, orégano, páprica, alho em pó.", price: 29.0, image: "" },
+      { category: "bebidas", name: "Limonada Menta", description: "Limonada fresca com hortelã.", ingredients: "Limão, hortelã, açúcar, água com gás.", price: 14.0, image: "" },
+      { category: "sobremesas", name: "Baklava", description: "Massa folhada, pistache e calda de mel.", ingredients: "Massa filo, pistache, manteiga, mel, canela.", price: 22.0, image: "" },
+    ];
+
+    /* =====================================================
+       LÓGICA (não precisa mexer para trocar conteúdo)
+       ===================================================== */
+    const $ = (sel) => document.querySelector(sel);
+    const fmtPrice = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const FALLBACK_BG = "linear-gradient(135deg,#2a221b,#3d3026)";
+
+    function setupHeader() {
+      document.title = `Cardápio — ${RESTAURANT.name}`;
+      $("#restaurant-name").textContent = RESTAURANT.name;
+      $("#hours").textContent = RESTAURANT.hoursLabel;
+      $("#address").textContent = RESTAURANT.address;
+      if (RESTAURANT.logo) $("#logo").src = RESTAURANT.logo;
+      else $("#logo").style.display = "none";
+      const ig = $("#instagram-link");
+      ig.textContent = RESTAURANT.instagram;
+      ig.href = RESTAURANT.instagramUrl;
+      $("#whatsapp-link").href = `https://wa.me/${RESTAURANT.whatsapp}?text=${encodeURIComponent(RESTAURANT.whatsappMessage)}`;
+    }
+
+    function isOpenNow() {
+      const now = new Date();
+      const h = RESTAURANT.hours[now.getDay()];
+      if (!h) return false;
+      const hour = now.getHours() + now.getMinutes() / 60;
+      const [open, close] = h;
+      if (close <= open) return hour >= open || hour < close;
+      return hour >= open && hour < close;
+    }
+
+    function setupStatus() {
+      const el = $("#status");
+      const open = isOpenNow();
+      el.textContent = open ? "Aberto agora" : "Fechado";
+      el.classList.add(open ? "open" : "closed");
+    }
+
+    function renderCategories() {
+      const nav = $("#categories");
+      CATEGORIES.forEach((cat, i) => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (i === 0 ? " active" : "");
+        btn.textContent = cat.name;
+        btn.dataset.target = cat.id;
+        btn.addEventListener("click", () => {
+          document.getElementById(`sec-${cat.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const menu = $("#menu");
+      CATEGORIES.forEach((cat) => {
+        const items = PRODUCTS.filter((p) => p.category === cat.id);
+        if (!items.length) return;
+        const section = document.createElement("section");
+        section.id = `sec-${cat.id}`;
+        const title = document.createElement("h2");
+        title.className = "section-title";
+        title.textContent = cat.name;
+        section.appendChild(title);
+
+        items.forEach((p, i) => {
+          const card = document.createElement("button");
+          card.className = "product";
+          card.style.animationDelay = `${i * 60}ms`;
+          card.innerHTML = `
+            <div>
+              <div class="product-name"></div>
+              <div class="product-desc"></div>
+              <span class="product-price"></span>
+            </div>
+            <img class="product-img" loading="lazy" alt="">`;
+          card.querySelector(".product-name").textContent = p.name;
+          card.querySelector(".product-desc").textContent = p.description;
+          card.querySelector(".product-price").textContent = fmtPrice(p.price);
+          const img = card.querySelector(".product-img");
+          img.alt = p.name;
+          if (p.image) img.src = p.image;
+          else img.style.background = FALLBACK_BG;
+          img.onerror = () => { img.removeAttribute("src"); img.style.background = FALLBACK_BG; };
+          card.addEventListener("click", () => openModal(p));
+          section.appendChild(card);
+        });
+        menu.appendChild(section);
+      });
+    }
+
+    function openModal(p) {
+      const img = $("#modal-img");
+      img.alt = p.name;
+      if (p.image) img.src = p.image;
+      else img.removeAttribute("src");
+      $("#modal-name").textContent = p.name;
+      $("#modal-desc").textContent = p.description;
+      $("#modal-ingredients").textContent = p.ingredients;
+      $("#modal-price").textContent = fmtPrice(p.price);
+      const msg = `Olá! Gostaria de pedir: ${p.name} (${fmtPrice(p.price)})`;
+      $("#modal-whatsapp").href = `https://wa.me/${RESTAURANT.whatsapp}?text=${encodeURIComponent(msg)}`;
+      $("#modal").classList.add("open");
+      $("#modal").setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      $("#modal").classList.remove("open");
+      $("#modal").setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function setupModal() {
+      $("#modal-close").addEventListener("click", closeModal);
+      $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+    }
+
+    function syncActiveCategory() {
+      const sections = CATEGORIES.map((c) => document.getElementById(`sec-${c.id}`)).filter(Boolean);
+      window.addEventListener("scroll", () => {
+        let current = null;
+        sections.forEach((s) => { if (s.getBoundingClientRect().top <= 160) current = s.id.replace("sec-", ""); });
+        if (!current) return;
+        document.querySelectorAll(".cat-btn").forEach((b) => {
+          const active = b.dataset.target === current;
+          b.classList.toggle("active", active);
+          if (active) b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+      }, { passive: true });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setupHeader();
+      setupStatus();
+      renderCategories();
+      renderMenu();
+      setupModal();
+      syncActiveCategory();
+    });
+  </script>
+</body>
+</html>
